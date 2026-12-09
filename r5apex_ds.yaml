@@ -4189,18 +4189,18 @@ patches:
 # CClient::ProcessVoiceData
 # This patch fixes a stack buffer overflow due to the net message length field being passed straight to bf_read::ReadBits
 #
+#
+#    - type: code
+#      segment: .text
+#      mode: insert
 
-    - type: code
-      segment: .text
-      mode: insert
+#      keep_stolen: true
+#      jump_back: true
+#      byte_restore_pos: trailing
 
-      keep_stolen: true
-      jump_back: true
-      byte_restore_pos: trailing
+#      sig: 44 8B 42 ?? 48 8B F9 48 8D 4A ?? 48 8B DA 48 8D 54 24
 
-      sig: 44 8B 42 ?? 48 8B F9 48 8D 4A ?? 48 8B DA 48 8D 54 24
-
-      patch: |
-        mov r8d, [rdx+20h]
-        cmp r8d, 1000h
-        jg 1403069B1h
+#      patch: |
+#        mov r8d, [rdx+20h]
+#        cmp r8d, 1000h
+#        jg 1403069B1h
