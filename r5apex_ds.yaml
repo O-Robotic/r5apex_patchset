@@ -1126,6 +1126,37 @@ patches:
       offset: 0xB7870
       string: "vpk/server_mp_"
 
+
+    #
+    # NetDataBlockReceiver::m_transferAckPending originally was at 0x18 in the struct, 
+    # but due to a restructure to buy 4 bytes (the next var was an int so compiler padded it out with 3 bytes to align it), 
+    # m_transferAckPending was moved to +0x12 as there was one byte padding left there. 
+    # this new 4 bytes gap allowed for the new m_timeTotalTransfer member to be added
+    #
+    
+    - type: code
+      segment: .text
+      mode: replace
+
+      sig: 80 79 ?? ?? 74 ?? 48 8B 01 FF 50
+
+      patch: |
+        cmp byte ptr [rcx+12h], 0
+
+    #
+    # Jump out if g_clientState.m_pServerClasses is null
+    # instead of dereferencing nullptr
+    #
+
+    - type: code
+      segment: .text
+      mode: replace
+
+      sig: 74 ?? 49 8B C1 48 C1 E0 ?? 48 8B 14 08
+
+      patch: |
+        jz 1402DA876h
+
     # This patch assigns the model and anim cache pointers to NULL instead of 0xDEADFEEDDEADFEED,
     # if the asset failed to load. The 0xDEADFEEDDEADFEED (DC_INVALID_HANDLE) assignment was most
     # likely done to catch errors in the asset loading system, since the pointer test won't fail
